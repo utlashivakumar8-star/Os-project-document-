@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>OS Algorithm Visualizer</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        input, button, select {
+            margin: 5px;
+            padding: 5px;
+        }
+
+        #gantt {
+            display: flex;
+            margin-top: 20px;
+            align-items: flex-end;
+        }
+
+        .block {
+            border: 1px solid black;
+            text-align: center;
+            padding: 20px 0;
+            color: white;
+            font-weight: bold;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table, th, td {
+            border: 1px solid black;
+            padding: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Interactive OS Scheduling Visualizer</h2>
+
+<label>Algorithm:</label>
+<select id="algo">
+    <option value="FCFS">FCFS</option>
+</select>
+
+<br>
+
+<label>Processes (Burst Times):</label>
+<input type="text" id="burstTimes" placeholder="e.g. 5,3,8,6">
+
+<button onclick="visualize()">Visualize</button>
+
+<div id="output"></div>
+<div id="gantt"></div>
+
+<script>
+function randomColor() {
+    return "#" + Math.floor(Math.random()*16777215).toString(16);
+}
+
+function visualize() {
+    const bursts = document.getElementById("burstTimes")
+        .value.split(",")
+        .map(x => parseInt(x.trim()));
+
+    const gantt = document.getElementById("gantt");
+    const output = document.getElementById("output");
+
+    gantt.innerHTML = "";
+    output.innerHTML = "";
+
+    let currentTime = 0;
+    let totalWT = 0;
+    let totalTAT = 0;
+
+    let table = `
+    <table>
+        <tr>
+            <th>Process</th>
+            <th>Burst Time</th>
+            <th>Waiting Time</th>
+            <th>Turnaround Time</th>
+        </tr>`;
+
+    bursts.forEach((bt, i) => {
+        const waitingTime = currentTime;
+        const turnaroundTime = waitingTime + bt;
+
+        totalWT += waitingTime;
+        totalTAT += turnaroundTime;
+
+        let block = document.createElement("div");
+        block.className = "block";
+        block.style.width = (bt * 40) + "px";
+        block.style.background = randomColor();
+        block.innerHTML = `P${i+1}<br>${currentTime}-${turnaroundTime}`;
+
+        gantt.appendChild(block);
+
+        table += `
+        <tr>
+            <td>P${i+1}</td>
+            <td>${bt}</td>
+            <td>${waitingTime}</td>
+            <td>${turnaroundTime}</td>
+        </tr>`;
+
+        currentTime += bt;
+    });
+
+    table += "</table>";
+
+    output.innerHTML =
+        table +
+        `<h3>Average Waiting Time: ${(totalWT/bursts.length).toFixed(2)}</h3>` +
+        `<h3>Average Turnaround Time: ${(totalTAT/bursts.length).toFixed(2)}</h3>`;
+}
+</script>
+
+</body>
+</html>
